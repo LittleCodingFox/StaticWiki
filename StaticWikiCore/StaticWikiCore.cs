@@ -288,19 +288,21 @@ namespace StaticWiki
             }
         }
 
-        private static void GatherTemplates(ref string finalText, Dictionary<string, string> themeTemplates)
+        private static void GatherTemplates(ref string finalText, Dictionary<string, string> themeTemplates, string currentDirectory)
         {
             var templateRegex = new Regex("(?sm)\\[template name=\\\"(.*?)\\\"\\](.*?)\\[\\/template\\]", RegexOptions.Multiline);
             var templateItemRegex = new Regex("(?sm)\\[templateitem\\](.*?)\\[\\/templateitem\\]", RegexOptions.Multiline);
             var templateTagRegex = new Regex("\\[templatetag\\](.*?)\\[\\/templatetag\\]");
             var templateItemTagRegex = new Regex("\\[templateitemtag\\](.*?)\\[\\/templateitemtag\\]");
 
+            var rootDirectory = GetRootDirectory(currentDirectory);
+
             foreach (Match templateMatch in templateRegex.Matches(finalText))
             {
                 if(templateMatch.Groups.Count == 3)
                 {
                     var templateName = templateMatch.Groups[1].Value;
-                    var templateContent = templateMatch.Groups[2].Value;
+                    var templateContent = templateMatch.Groups[2].Value.Replace(rootDirectoryThemeTag, rootDirectory);
 
                     if(!themeTemplates.ContainsKey(templateName))
                     {
@@ -554,6 +556,20 @@ namespace StaticWiki
             finalText = finalText.Substring(0, beginIfCategoriesIndex) + clonedText + finalText.Substring(endIfCategoriesIndex);
         }
 
+        private static string GetRootDirectory(string currentDirectory)
+        {
+            if(string.IsNullOrEmpty(currentDirectory))
+            {
+                return "";
+            }
+
+            return string.Join("", currentDirectory
+                .Replace("\\", "/")
+                .Split('/')
+                .Select(x => "../")
+            );
+        }
+
         /// <summary>
         /// Handles the root directory tag from the current finalized text
         /// </summary>
@@ -562,12 +578,11 @@ namespace StaticWiki
         private static void HandleRootDirectoryTag(ref string finalText, string currentDirectory)
         {
             var index = finalText.IndexOf(rootDirectoryThemeTag);
-            var recursiveBack = currentDirectory.Length > 0 ?
-                string.Join("", currentDirectory.Replace("\\", "/").Split("/".ToCharArray()).Select(x => "../")) : "";
+            var rootDirectory = GetRootDirectory(currentDirectory);
 
             while (index != -1)
             {
-                finalText = finalText.Substring(0, index) + recursiveBack + finalText.Substring(index + rootDirectoryThemeTag.Length);
+                finalText = finalText.Substring(0, index) + rootDirectory + finalText.Substring(index + rootDirectoryThemeTag.Length);
                 index = finalText.IndexOf(rootDirectoryThemeTag);
             }
         }
@@ -1027,7 +1042,7 @@ namespace StaticWiki
                 navigationContent = Markdig.Markdown.ToHtml(navigationContent, markdownPipeline);
             }
 
-            GatherTemplates(ref finalText, themeTemplates);
+            GatherTemplates(ref finalText, themeTemplates, currentDirectory);
 
             HandleTOCTag(ref contentText, out tocContent);
 
