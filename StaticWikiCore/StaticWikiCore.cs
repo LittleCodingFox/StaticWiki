@@ -623,11 +623,14 @@ namespace StaticWiki
         {
             var templateRegex = new Regex("(?sm)\\[template name=\\&quot;(.*?)\\&quot;\\](.*?)\\[\\/template\\]", RegexOptions.Multiline);
             var templateRegexAlt = new Regex("(?sm)\\[template name=\\&ldquo;(.*?)\\&rdquo;\\](.*?)\\[\\/template\\]", RegexOptions.Multiline);
+            var templateRegexUnparsed = new Regex("(?sm)\\[template name=\"(.*?)\"\\](.*?)\\[\\/template\\]", RegexOptions.Multiline);
             var templateTagRegex = new Regex("(?sm)\\[templatetag name=\\&quot;(.*?)\\&quot;\\](.*?)\\[\\/templatetag\\]");
             var templateTagRegexAlt = new Regex("(?sm)\\[templatetag name=\\&ldquo;(.*?)\\&rdquo;\\](.*?)\\[\\/templatetag\\]");
+            var templateTagRegexUnparsed = new Regex("(?sm)\\[templatetag name=\"(.*?)\"\\](.*?)\\[\\/templatetag\\]");
             var templateItemRegex = new Regex("(?sm)\\[templateitem\\](.*?)\\[\\/templateitem\\]", RegexOptions.Multiline);
             var templateItemTagRegex = new Regex("(?sm)\\[templateitemtag name=\\&quot;(.*?)\\&quot;\\](.*?)\\[\\/templateitemtag\\]");
             var templateItemTagRegexAlt = new Regex("(?sm)\\[templateitemtag name=\\&ldquo;(.*?)\\&rdquo;\\](.*?)\\[\\/templateitemtag\\]");
+            var templateItemTagRegexUnparsed = new Regex("(?sm)\\[templateitemtag name=\"(.*?)\"\\](.*?)\\[\\/templateitemtag\\]");
             var themeTemplateTagRegex = new Regex("\\[templatetag\\](.*?)\\[\\/templatetag\\]");
             var themeTemplateItemTagRegex = new Regex("\\[templateitemtag\\](.*?)\\[\\/templateitemtag\\]");
 
@@ -794,6 +797,10 @@ namespace StaticWiki
 
             Handle(templateRegexAlt, templateTagRegexAlt, themeTemplateTagRegex,
                 templateItemRegex, templateItemTagRegexAlt, themeTemplateItemTagRegex,
+                ref contentText);
+
+            Handle(templateRegexUnparsed, templateTagRegexUnparsed, themeTemplateTagRegex,
+                templateItemRegex, templateItemTagRegexUnparsed, themeTemplateItemTagRegex,
                 ref contentText);
         }
 
