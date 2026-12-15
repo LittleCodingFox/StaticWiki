@@ -13,6 +13,7 @@ namespace StaticWiki
             string defaultThemeName = "";
             KeyValuePair<string, string>[] themes = new KeyValuePair<string, string>[0];
             string titleName = "";
+            string titleFormat = "";
             string navigationFileName = "";
             string[] contentExtensions = new string[0];
             bool disableAutoPageExtension = false;
@@ -66,7 +67,7 @@ namespace StaticWiki
             if (workspaceDirectory.Length > 0)
             {
                 if(!StaticWikiCore.GetWorkspaceDetails(workspaceDirectory, ref sourceDirectory, ref destinationDirectory, ref defaultThemeName,
-                    ref themes, ref titleName, ref navigationFileName, ref contentExtensions, ref disableAutoPageExtension,
+                    ref themes, ref titleName, ref titleFormat, ref navigationFileName, ref contentExtensions, ref disableAutoPageExtension,
                     ref disableLinkCorrection, ref markdownExtensions, ref showCategoryPrefixInCategoryPageTitles, ref logMessage))
                 {
                     Console.WriteLine(logMessage);
@@ -82,6 +83,7 @@ namespace StaticWiki
             Console.WriteLine(string.Format("Navigation File: \"{0}\"", navigationFileName));
             Console.WriteLine(string.Format("Content Extensions: \"{0}\"", string.Join(", ", contentExtensions.Select(x => string.Format(".{0}", x.Trim())).ToArray())));
             Console.WriteLine(string.Format("Base Page Title: \"{0}\"", titleName));
+            Console.WriteLine(string.Format("Base Page Title Format: \"{0}\"", titleFormat));
             Console.WriteLine(string.Format("Auto Page Extensions are {0}", disableAutoPageExtension ? "DISABLED" : "ENABLED"));
             Console.WriteLine(string.Format("Link Correction is {0}", disableLinkCorrection ? "DISABLED" : "ENABLED"));
             Console.WriteLine(string.Format("Category Prefix in Category Page Titles is {0}",
@@ -89,7 +91,7 @@ namespace StaticWiki
             Console.WriteLine(string.Format("Markdown Extensions: \"{0}\"", string.Join(", ", markdownExtensions)));
 
             StaticWikiCore.ProcessDirectory(sourceDirectory, destinationDirectory, defaultThemeName, themes, navigationFileName,
-                contentExtensions.ToArray(), titleName, disableAutoPageExtension, disableLinkCorrection, markdownExtensions,
+                contentExtensions.ToArray(), titleName, titleFormat, disableAutoPageExtension, disableLinkCorrection, markdownExtensions,
                 showCategoryPrefixInCategoryPageTitles, ref logMessage);
 
             Console.WriteLine(logMessage);

@@ -54,6 +54,7 @@ namespace StaticWiki
         private const string configurationSourceDirectoryName = "SourceDir";
         private const string configurationOutputDirectoryName = "OutputDir";
         private const string configurationTitleName = "Title";
+        private const string configurationTitleFormatName = "TitleFormat";
         private const string configurationDefaultThemeName = "DefaultThemeName";
         private const string configurationThemes = "Themes";
         private const string configurationContentExtensionsName = "ContentExtensions";
@@ -1176,14 +1177,16 @@ namespace StaticWiki
         /// <param name="navigationFileName">The file name of the navigation file</param>
         /// <param name="contentExtensions">The file extensions for all content files</param>
         /// <param name="baseTitle">The wiki title</param>
+        /// <param name="titleFormat">The format for the page titles</param>
         /// <param name="disableAutoPageExtension">Disables automatically adding page extensions to page links</param>
         /// <param name="disableLinkCorrection">Disables automatically replacing invalid links with "#"</param>
-        /// <param name="logMessage">Our current log message</param>
         /// <param name="markdownExtensions">Extra markdown extensions to use</param>
+        /// <param name="showCategoryPrefixInCategoryPageTitles">Whether to apply the category prefix in page titles</param>
+        /// <param name="logMessage">Our current log message</param>
         /// <returns>Whether we successfully processed the source into the destination</returns>
         public static bool ProcessDirectory(string sourceDirectory, string destinationDirectory, string defaultTheme,
             KeyValuePair<string, string>[] themes, string navigationFileName, string[] contentExtensions, string baseTitle,
-            bool disableAutoPageExtension, bool disableLinkCorrection, string[] markdownExtensions,
+            string titleFormat,  bool disableAutoPageExtension, bool disableLinkCorrection, string[] markdownExtensions,
             bool showCategoryPrefixInCategoryPageTitles, ref string logMessage)
         {
             var fileCache = new Dictionary<string, FileInfo>();
@@ -1193,6 +1196,8 @@ namespace StaticWiki
             var titleRegex = new Regex("\\[title\\](.*?)\\[\\/title\\]");
             var themeRegex = new Regex("\\[theme\\](.*?)\\[\\/theme\\]");
             var themesDictionary = new Dictionary<string, string>();
+
+            HandleTitleFormat(ref titleFormat);
 
             logMessage = "";
 
@@ -1717,10 +1722,11 @@ namespace StaticWiki
                 categoryInfo.Sort((a, b) => a.Key.CompareTo(b.Key));
 
                 var fileInfo = fileCache[baseName];
-                var processedText = ProcessFile(baseName, fileInfo.text, (string)themeText.Clone(), string.Format("{0}: {1}", baseTitle, fileInfo.pageTitle),
-                    fileInfo.pageTitle, navigationInfo, searchNames.ToArray(), searchURLs.ToArray(), categoryInfo, sourceDirectory, directoryName,
-                    pageExtension, isCategoryPage || isCategoryList, disableAutoPageExtension, disableLinkCorrection,
-                    showCategoryPrefixInCategoryPageTitles, navigationContent, pipeline);
+
+                var processedText = ProcessFile(baseName, fileInfo.text, (string)themeText.Clone(),
+                    string.Format(titleFormat, fileInfo.pageTitle, baseTitle), fileInfo.pageTitle, navigationInfo, searchNames.ToArray(), 
+                    searchURLs.ToArray(), categoryInfo, sourceDirectory, directoryName, pageExtension, isCategoryPage || isCategoryList,
+                    disableAutoPageExtension, disableLinkCorrection, showCategoryPrefixInCategoryPageTitles, navigationContent, pipeline);
 
                 try
                 {
@@ -1809,9 +1815,9 @@ namespace StaticWiki
         /// <param name="logMessage">Our current log mesasge</param>
         /// <returns>Whether we successfully parsed the staticwiki.ini file</returns>
         public static bool GetWorkspaceDetails(string workspaceDirectory, ref string sourceDirectory, ref string destinationDirectory, ref string defaultThemeName, ref KeyValuePair<string, string>[] themes,
-            ref string titleName, ref string navigationFileName, ref string[] contentExtensions, ref bool disableAutoPageExtension,
-            ref bool disableLinkCorrection, ref string[] markdownExtensions, ref bool showCategoryPrefixInCategoryPageTitles,
-            ref string logMessage)
+            ref string titleName, ref string titleFormat, ref string navigationFileName, ref string[] contentExtensions,
+            ref bool disableAutoPageExtension, ref bool disableLinkCorrection, ref string[] markdownExtensions,
+            ref bool showCategoryPrefixInCategoryPageTitles, ref string logMessage)
         {
             try
             {
@@ -1826,6 +1832,7 @@ namespace StaticWiki
                 sourceDirectory = iniParser.GetValue(configurationSourceDirectoryName, configurationSectionName);
                 destinationDirectory = iniParser.GetValue(configurationOutputDirectoryName, configurationSectionName);
                 titleName = iniParser.GetValue(configurationTitleName, configurationSectionName);
+                titleFormat = iniParser.GetValue(configurationTitleFormatName, configurationSectionName);
                 defaultThemeName = iniParser.GetValue(configurationDefaultThemeName, configurationSectionName);
                 themes = iniParser.GetValue(configurationThemes, configurationSectionName).Split(",".ToCharArray()).Select(x => {
                         var pairs = x.Trim().Split(":".ToCharArray());
@@ -1840,6 +1847,8 @@ namespace StaticWiki
                     .Where(x => x != null)
                     .Select(x => new KeyValuePair<string, string>(x[0], Path.Combine(workspaceDirectory, x[1])))
                     .ToArray();
+
+                HandleTitleFormat(ref titleFormat);
 
                 var contentExtensionsString = iniParser.GetValue(configurationContentExtensionsName, configurationSectionName);
 
@@ -1965,6 +1974,16 @@ namespace StaticWiki
             }
 
             return true;
+        }
+
+        private static void HandleTitleFormat(ref string titleFormat)
+        {
+            if (string.IsNullOrEmpty(titleFormat) ||
+                !titleFormat.Contains("{0}", StringComparison.InvariantCultureIgnoreCase) ||
+                !titleFormat.Contains("{1}", StringComparison.InvariantCultureIgnoreCase))
+            {
+                titleFormat = "{0} - {1}";
+            }
         }
     }
 }

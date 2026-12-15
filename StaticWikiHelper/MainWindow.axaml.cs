@@ -20,6 +20,8 @@ namespace StaticWikiHelper
         private string destinationDirectory = "";
         private string defaultThemeName = "";
         private string titleName = "";
+
+        private string titleFormat = "";
         private string navigationFileName = "";
         private KeyValuePair<string, string>[] themes = [];
         private string[] contentExtensions = [];
@@ -174,7 +176,7 @@ namespace StaticWikiHelper
             var logMessage = "";
 
             if (!StaticWikiCore.GetWorkspaceDetails(basePath, ref sourceDirectory, ref destinationDirectory, ref defaultThemeName,
-                ref themes, ref titleName, ref navigationFileName, ref contentExtensions, ref disableAutoPageExtension,
+                ref themes, ref titleName, ref titleFormat, ref navigationFileName, ref contentExtensions, ref disableAutoPageExtension,
                 ref disableLinkCorrection, ref markdownExtensions, ref showCategoryPrefixInCategoryPageTitles, ref logMessage))
             {
                 noProjectLabel.Content = $"Unable to load project details:\n{logMessage}";
@@ -242,8 +244,9 @@ namespace StaticWikiHelper
         {
             var logMessage = "";
 
-            StaticWikiCore.ProcessDirectory(sourceDirectory, destinationDirectory, defaultThemeName, themes, navigationFileName, contentExtensions, titleName,
-                disableAutoPageExtension, disableLinkCorrection, markdownExtensions, showCategoryPrefixInCategoryPageTitles, ref logMessage);
+            StaticWikiCore.ProcessDirectory(sourceDirectory, destinationDirectory, defaultThemeName, themes, navigationFileName, contentExtensions,
+                titleName, titleFormat,  disableAutoPageExtension, disableLinkCorrection, markdownExtensions, showCategoryPrefixInCategoryPageTitles,
+                ref logMessage);
 
             if (logMessage.Length > 0)
             {
