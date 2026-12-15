@@ -60,11 +60,29 @@
 
 # Page Titles
 
-The `Title` option in `staticwiki.ini` is the base page title - The pages generated will have a title in the form of `Title - Current Page Title`.
+The `Title` option in `staticwiki.ini` is the base page title - The pages generated will have a title in the form of `Current Page Title - Title`.
 
 Current Page Title will have `_`'s replaced with spaces, so a page like `Page_Sample` will become `Page Sample`.
 
 Pages can have a custom title by using the `[title]` tag. For example, `[title]My title[/title}`.
+
+You can customize the format of the generated page title by adding or editing a `TitleFormat` property in `staticwiki.ini`. That format requires two placeholders: `{0}` and `{1}`.
+
+`{0}` will have the current page title, while `{1}` will have the base page title.
+
+## Example Valid Page Titles
+
+* `{0}: {1}`
+* `{0} - {1}`
+* `{1} - {0}`
+* `{1} - {0}!!`
+
+## Example Invalid Page Titles
+
+* `{0}`
+* `{1}`
+* `{0} - manual title!`
+* `{0} - {0}?`
 
 # Linking Pages
 
