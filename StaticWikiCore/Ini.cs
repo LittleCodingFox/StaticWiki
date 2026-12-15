@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-public class Ini
+internal class Ini
 {
     Dictionary<string, Dictionary<string, string>> ini = new Dictionary<string, Dictionary<string, string>>(StringComparer.InvariantCultureIgnoreCase);
     string file;
